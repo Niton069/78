@@ -17,6 +17,7 @@ jobs:
       - name: Build
         run: |
           for z in $(find . -name '*.zip' -not -path './.git/*'); do
+                      mkdir -p "unpacked/$(basename "$z" .zip)"
             unzip -oq "$z" -d "unpacked/$(basename "$z" .zip)"
           done
           FILE=$(grep -rl "^mod_id=${{ matrix.mod }}" --include=gradle.properties . | head -n 1)
