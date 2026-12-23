@@ -27,8 +27,9 @@ jobs:
             exit 1
           fi
           cd "$(dirname "$FILE")"
-          chmod +x gradlew
-          ./gradlew build
+                  chmod +x gradlew
+          sed -i 's/2\.0\.4-37/[2.0.0,2.1.0)/' build.gradle
+          ./gradlew build --no-configuration-cache
           mkdir -p "$GITHUB_WORKSPACE/out"
           cp build/libs/*.jar "$GITHUB_WORKSPACE/out/"
       - uses: actions/upload-artifact@v4
