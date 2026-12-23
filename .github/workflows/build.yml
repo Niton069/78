@@ -15,11 +15,22 @@ jobs:
           distribution: temurin
           java-version: 21
       - name: Build
-        working-directory: ${{ matrix.mod }}
         run: |
+          for z in $(find . -name '*.zip' -not -path './.git/*'); do
+            unzip -oq "$z" -d "unpacked/$(basename "$z" .zip)"
+          done
+          FILE=$(grep -rl "^mod_id=${{ matrix.mod }}" --include=gradle.properties . | head -n 1)
+          if [ -z "$FILE" ]; then
+            echo "Проект ${{ matrix.mod }} не найден. Файлы в репозитории:"
+            find . -not -path './.git*' | head -n 100
+            exit 1
+          fi
+          cd "$(dirname "$FILE")"
           chmod +x gradlew
           ./gradlew build
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          cp build/libs/*.jar "$GITHUB_WORKSPACE/out/"
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.mod }}-jar
-          path: ${{ matrix.mod }}/build/libs/*.jar
+          path: out/*.jar
